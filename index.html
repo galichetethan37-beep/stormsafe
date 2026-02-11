@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080c10">
+<title>StormSafe — Carignan-de-Bordeaux</title>
+<style>
+:root {
+  --bg: #080c10;
+  --bg2: #0d1520;
+  --bg3: #0f2034;
+  --accent: #2b7fff;
+  --electric: #4fc3ff;
+  --gold: #f0a500;
+  --green: #00e676;
+  --orange: #ff7b2b;
+  --red: #ff3333;
+  --text: #e8f0fe;
+  --text2: #8ba4c0;
+  --text3: #4a6580;
+  --border: rgba(43,127,255,0.18);
+  --r: 6px;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; overflow:hidden; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,'Segoe UI',sans-serif;
+  font-size:15px;
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── HEADER ── */
+.header {
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:10px 16px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0; z-index:10;
+}
+.header-left { display:flex; align-items:center; gap:10px; }
+.logo { font-size:20px; font-weight:800; letter-spacing:-0.03em; color:#fff; }
+.logo span { color:var(--electric); }
+.location { font-size:11px; color:var(--text3); letter-spacing:0.05em; }
+.alert-badge {
+  padding:5px 12px;
+  border-radius:20px;
+  font-size:12px; font-weight:700;
+  letter-spacing:0.08em; text-transform:uppercase;
+  border:1.5px solid currentColor;
+  transition:all 0.3s;
+}
+.badge-green { color:var(--green); background:rgba(0,230,118,0.1); }
+.badge-yellow { color:#ffe033; background:rgba(255,224,51,0.1); }
+.badge-orange { color:var(--orange); background:rgba(255,123,43,0.12); animation:pulse-badge 2s infinite; }
+.badge-red { color:var(--red); background:rgba(255,51,51,0.15); animation:pulse-badge 0.8s infinite; }
+@keyframes pulse-badge { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+/* ── SCROLL CONTENT ── */
+.content {
+  flex:1; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.tab { display:none; padding:16px; }
+.tab.active { display:block; }
+
+/* ── BOTTOM NAV ── */
+.nav {
+  background:var(--bg2);
+  border-top:1px solid var(--border);
+  display:flex;
+  flex-shrink:0; z-index:10;
+}
+.nav-btn {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:8px 4px;
+  background:none; border:none; color:var(--text3);
+  font-size:10px; letter-spacing:0.05em; text-transform:uppercase;
+  cursor:pointer; transition:color 0.2s;
+  gap:3px;
+}
+.nav-btn .nav-icon { font-size:22px; }
+.nav-btn.active { color:var(--electric); }
+.nav-btn.urgent { color:var(--red); animation:pulse-badge 1.5s infinite; }
+
+/* ── CARDS ── */
+.card {
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:16px;
+  margin-bottom:12px;
+}
+.card-title {
+  font-size:11px; font-weight:600; letter-spacing:0.15em;
+  text-transform:uppercase; color:var(--text3);
+  margin-bottom:12px;
+  display:flex; align-items:center; gap:6px;
+}
+.card-title .dot { width:6px; height:6px; border-radius:50%; background:var(--accent); }
+
+/* ── MÉTÉO ── */
+.wind-main {
+  text-align:center;
+  padding:20px 0 8px;
+}
+.wind-number {
+  font-size:88px; font-weight:800;
+  line-height:1; letter-spacing:-0.03em;
+  transition:color 0.5s;
+}
+.wind-unit { font-size:18px; color:var(--text3); font-weight:400; margin-left:4px; }
+.wind-label { font-size:13px; color:var(--text3); margin-top:4px; }
+
+.meteo-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; margin-bottom:12px;
+}
+.meteo-item {
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:14px 12px;
+  text-align:center;
+}
+.meteo-item-val { font-size:28px; font-weight:700; line-height:1.1; }
+.meteo-item-lbl { font-size:11px; color:var(--text3); margin-top:4px; letter-spacing:0.05em; }
+
+.alert-box {
+  border-radius:var(--r);
+  padding:14px 16px;
+  margin-bottom:12px;
+  border-left:4px solid;
+  background:var(--bg3);
+  transition:all 0.3s;
+}
+.alert-box.green { border-color:var(--green); }
+.alert-box.yellow { border-color:#ffe033; }
+.alert-box.orange { border-color:var(--orange); }
+.alert-box.red { border-color:var(--red); }
+.alert-title { font-size:14px; font-weight:700; margin-bottom:4px; }
+.alert-text { font-size:13px; color:var(--text2); line-height:1.5; }
+
+/* Forecast bars */
+.forecast { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; }
+.forecast::-webkit-scrollbar { height:3px; }
+.forecast::-webkit-scrollbar-track { background:var(--bg3); }
+.forecast::-webkit-scrollbar-thumb { background:var(--accent); border-radius:2px; }
+.fc-item {
+  flex-shrink:0; width:56px;
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:var(--r); padding:8px 4px;
+  text-align:center;
+}
+.fc-time { font-size:10px; color:var(--text3); margin-bottom:6px; }
+.fc-wind { font-size:17px; font-weight:700; }
+.fc-gust { font-size:10px; color:var(--text3); margin-top:2px; }
+.fc-bar { height:4px; border-radius:2px; margin:6px 4px 0; transition:background 0.3s; }
+
+/* AI bubble */
+.ai-bubble {
+  background:rgba(43,127,255,0.07);
+  border:1px solid rgba(43,127,255,0.2);
+  border-left:3px solid var(--accent);
+  border-radius:var(--r);
+  padding:14px 16px;
+  font-size:13px; line-height:1.6;
+  color:var(--text);
+  margin-bottom:12px;
+  font-style:italic;
+}
+.ai-label { font-style:normal; font-size:10px; font-weight:700; color:var(--accent); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:6px; }
+
+/* Last update */
+.last-update {
+  text-align:center; font-size:11px; color:var(--text3);
+  padding:4px 0;
+}
+
+/* ── FAMILLE ── */
+.member-card {
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:14px 16px;
+  margin-bottom:8px;
+  display:flex; align-items:center; gap:14px;
+  transition:border-color 0.3s;
+}
+.member-card.ok { border-color:rgba(0,230,118,0.35); }
+.member-card.help { border-color:rgba(255,51,51,0.5); animation:pulse-border 1s infinite; }
+.member-card.power { border-color:rgba(255,123,43,0.4); }
+.member-card.shelter { border-color:rgba(79,195,255,0.35); }
+.member-card.unknown { border-color:var(--border); opacity:0.7; }
+@keyframes pulse-border { 0%,100%{border-color:rgba(255,51,51,0.5)} 50%{border-color:rgba(255,51,51,0.9)} }
+
+.member-avatar {
+  width:42px; height:42px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+  background:var(--bg3);
+  border:2px solid var(--border);
+  transition:border-color 0.3s;
+}
+.member-card.ok .member-avatar { border-color:var(--green); }
+.member-card.help .member-avatar { border-color:var(--red); }
+.member-card.power .member-avatar { border-color:var(--orange); }
+.member-card.shelter .member-avatar { border-color:var(--electric); }
+
+.member-info { flex:1; min-width:0; }
+.member-name { font-size:15px; font-weight:600; }
+.member-status-text { font-size:12px; color:var(--text3); margin-top:2px; }
+.member-time { font-size:11px; color:var(--text3); flex-shrink:0; text-align:right; }
+
+.my-status-label { font-size:12px; color:var(--text3); text-align:center; margin-bottom:10px; }
+
+.status-btns {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:8px; margin-bottom:16px;
+}
+.status-btn {
+  padding:16px 8px;
+  border-radius:var(--r);
+  border:1.5px solid;
+  background:transparent;
+  font-size:14px; font-weight:700;
+  cursor:pointer; transition:all 0.15s;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  color:#fff;
+}
+.status-btn .btn-icon { font-size:24px; }
+.status-btn:active { transform:scale(0.97); }
+.btn-ok { border-color:var(--green); background:rgba(0,230,118,0.1); color:var(--green); }
+.btn-ok.selected { background:rgba(0,230,118,0.25); box-shadow:0 0 16px rgba(0,230,118,0.3); }
+.btn-help { border-color:var(--red); background:rgba(255,51,51,0.1); color:#ff7b7b; }
+.btn-help.selected { background:rgba(255,51,51,0.25); box-shadow:0 0 16px rgba(255,51,51,0.3); }
+.btn-power { border-color:var(--orange); background:rgba(255,123,43,0.1); color:var(--orange); }
+.btn-power.selected { background:rgba(255,123,43,0.25); }
+.btn-shelter { border-color:var(--electric); background:rgba(79,195,255,0.1); color:var(--electric); }
+.btn-shelter.selected { background:rgba(79,195,255,0.25); }
+
+.checkin-bar {
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:12px 14px;
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:12px;
+}
+.checkin-text { font-size:12px; color:var(--text2); }
+.checkin-timer { font-size:14px; font-weight:700; color:var(--electric); font-variant-numeric:tabular-nums; }
+
+/* ── RESSOURCES ── */
+.resource-item {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+}
+.resource-item:last-child { border-bottom:none; }
+.resource-icon { font-size:24px; flex-shrink:0; width:32px; text-align:center; }
+.resource-name { font-size:14px; flex:1; }
+.resource-detail { font-size:11px; color:var(--text3); }
+.resource-right { text-align:right; flex-shrink:0; }
+.resource-pct { font-size:18px; font-weight:700; }
+.resource-bar-track {
+  width:80px; height:6px;
+  background:rgba(255,255,255,0.08);
+  border-radius:3px; overflow:hidden;
+  margin-top:4px;
+}
+.resource-bar-fill { height:100%; border-radius:3px; transition:width 0.5s; }
+.bar-high { background:var(--green); }
+.bar-med { background:var(--gold); }
+.bar-low { background:var(--red); }
+.resource-input {
+  background:var(--bg3); border:1px solid var(--border); border-radius:4px;
+  color:var(--text); font-size:14px; font-weight:700;
+  width:60px; text-align:center; padding:4px;
+  margin-right:4px;
+}
+
+.advice-box {
+  background:rgba(240,165,0,0.08);
+  border:1px solid rgba(240,165,0,0.25);
+  border-left:3px solid var(--gold);
+  border-radius:var(--r);
+  padding:12px 14px;
+  font-size:13px; line-height:1.6;
+  margin-top:4px; color:var(--text);
+}
+
+/* ── URGENCE ── */
+.emergency-112 {
+  background:rgba(255,51,51,0.15);
+  border:2px solid var(--red);
+  border-radius:var(--r);
+  padding:22px;
+  text-align:center;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.emergency-112:active { transform:scale(0.97); background:rgba(255,51,51,0.25); }
+.e112-icon { font-size:40px; margin-bottom:8px; }
+.e112-title { font-size:24px; font-weight:800; color:var(--red); }
+.e112-sub { font-size:12px; color:var(--text2); margin-top:4px; }
+
+.emergency-grid {
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:8px; margin-bottom:12px;
+}
+.emerg-btn {
+  background:rgba(255,51,51,0.08);
+  border:1px solid rgba(255,51,51,0.3);
+  border-radius:var(--r); padding:14px 8px;
+  text-align:center; cursor:pointer;
+  color:#ff8888; font-weight:700; font-size:13px;
+  transition:all 0.15s;
+}
+.emerg-btn:active { transform:scale(0.97); }
+.emerg-btn .emerg-num { font-size:22px; font-weight:800; }
+
+.consigne-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+.consigne-item {
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:var(--r); padding:16px 12px; text-align:center;
+  cursor:pointer; transition:border-color 0.2s;
+}
+.consigne-item:active { border-color:var(--accent); }
+.consigne-icon { font-size:32px; margin-bottom:8px; }
+.consigne-title { font-size:13px; font-weight:600; }
+.consigne-text { font-size:11px; color:var(--text3); margin-top:4px; line-height:1.4; display:none; }
+.consigne-item.open .consigne-text { display:block; }
+.consigne-item.open { border-color:var(--accent); }
+
+/* ── MODE COUPURE ── */
+.power-mode {
+  position:fixed; inset:0; z-index:100;
+  background:#000; color:#fff;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:24px;
+}
+.power-mode.active { display:flex; }
+.pm-icon { font-size:60px; margin-bottom:16px; }
+.pm-title { font-size:28px; font-weight:800; margin-bottom:4px; }
+.pm-sub { font-size:13px; color:#666; margin-bottom:32px; }
+.pm-wind { font-size:64px; font-weight:800; margin-bottom:8px; }
+.pm-wind-label { font-size:13px; color:#555; margin-bottom:32px; }
+.pm-btn {
+  display:block; width:100%; max-width:360px;
+  padding:20px; margin-bottom:10px;
+  font-size:18px; font-weight:800;
+  border-radius:var(--r); cursor:pointer; border:none;
+  transition:all 0.15s;
+}
+.pm-btn:active { transform:scale(0.98); }
+.pm-ok { background:#fff; color:#000; }
+.pm-help { background:#000; color:#fff; border:2px solid #fff; }
+.pm-exit { background:none; color:#444; border:1px solid #333; font-size:13px; padding:10px; margin-top:8px; }
+
+/* ── MODAL CONSIGNES ── */
+.modal-overlay {
+  position:fixed; inset:0; z-index:200;
+  background:rgba(0,0,0,0.85);
+  display:none; align-items:center; justify-content:center;
+  padding:20px;
+}
+.modal-overlay.active { display:flex; }
+.modal {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:12px; padding:24px;
+  max-width:400px; width:100%;
+  max-height:80vh; overflow-y:auto;
+}
+.modal-title { font-size:20px; font-weight:700; margin-bottom:16px; }
+.modal-close {
+  float:right; background:none; border:none; color:var(--text3);
+  font-size:22px; cursor:pointer; margin-top:-4px;
+}
+.modal-list { list-style:none; padding:0; }
+.modal-list li {
+  padding:10px 0; border-bottom:1px solid var(--border);
+  font-size:14px; line-height:1.5; color:var(--text2);
+  display:flex; gap:10px;
+}
+.modal-list li::before { content:'→'; color:var(--accent); flex-shrink:0; }
+
+/* ── FULL-SCREEN ALERT ── */
+.full-alert {
+  position:fixed; inset:0; z-index:150;
+  display:none; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; padding:32px;
+  background:rgba(255,51,51,0.12);
+  backdrop-filter:blur(4px);
+}
+.full-alert.active { display:flex; animation:fadein 0.3s; }
+@keyframes fadein { from{opacity:0} to{opacity:1} }
+.fa-close {
+  position:absolute; top:16px; right:16px;
+  background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);
+  color:#fff; font-size:18px; border-radius:50%; width:36px; height:36px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+}
+.fa-icon { font-size:80px; margin-bottom:16px; animation:shake 0.5s 2; }
+@keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-5deg)} 75%{transform:rotate(5deg)} }
+.fa-level { font-size:13px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:12px; }
+.fa-title { font-size:30px; font-weight:800; margin-bottom:12px; color:#fff; }
+.fa-msg { font-size:16px; color:rgba(255,255,255,0.8); line-height:1.6; }
+.fa-dismiss {
+  margin-top:32px; padding:14px 40px;
+  background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3);
+  border-radius:24px; color:#fff; font-size:14px; font-weight:600; cursor:pointer;
+}
+
+/* ── LOADING ── */
+.loading {
+  text-align:center; padding:60px 20px;
+  color:var(--text3);
+}
+.loading-icon { font-size:40px; animation:spin 1.5s linear infinite; display:block; margin-bottom:12px; }
+@keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+/* ── SCROLLBAR ── */
+.content::-webkit-scrollbar { width:3px; }
+.content::-webkit-scrollbar-track { background:transparent; }
+.content::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* ── UTILITIES ── */
+.section-title { font-size:13px; font-weight:700; color:var(--text3); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px; margin-top:4px; }
+.refresh-btn {
+  background:none; border:1px solid var(--border); color:var(--text3);
+  border-radius:20px; padding:5px 14px; font-size:12px; cursor:pointer;
+  transition:all 0.2s;
+}
+.refresh-btn:hover { border-color:var(--accent); color:var(--electric); }
+.row-between { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-left">
+    <div>
+      <div class="logo">Storm<span>Safe</span></div>
+      <div class="location">📍 Carignan-de-Bordeaux</div>
+    </div>
+  </div>
+  <div>
+    <div class="alert-badge badge-green" id="alertBadge">Chargement…</div>
+  </div>
+</div>
+
+<!-- ── CONTENT ── -->
+<div class="content">
+
+  <!-- TAB MÉTÉO -->
+  <div class="tab active" id="tab-meteo">
+    <div id="meteoLoading" class="loading">
+      <span class="loading-icon">🌀</span>
+      <div>Connexion à Open-Meteo…</div>
+      <div style="font-size:12px;margin-top:6px;">Carignan-de-Bordeaux</div>
+    </div>
+    <div id="meteoContent" style="display:none;">
+      <!-- Alert box -->
+      <div class="alert-box green" id="alertBox">
+        <div class="alert-title" id="alertTitle">Situation normale</div>
+        <div class="alert-text" id="alertText">Conditions météo sans danger particulier.</div>
+      </div>
+
+      <!-- Wind main -->
+      <div class="card" style="padding:0 16px 16px;">
+        <div class="wind-main">
+          <div class="wind-number" id="windSpeed" style="color:var(--green)">--</div>
+          <div class="wind-unit-block" style="text-align:center;margin-top:-8px;">
+            <span style="font-size:16px;color:var(--text3);">km/h</span>
+            <span style="font-size:13px;color:var(--text3);margin-left:8px;" id="windDir"></span>
+          </div>
+          <div class="wind-label">Vent moyen — <span id="windUpdateTime">--</span></div>
+        </div>
+        <div class="meteo-grid">
+          <div class="meteo-item">
+            <div class="meteo-item-val" id="gustSpeed" style="color:var(--orange)">--</div>
+            <div class="meteo-item-lbl">💨 Rafales max (km/h)</div>
+          </div>
+          <div class="meteo-item">
+            <div class="meteo-item-val" id="tempVal">--</div>
+            <div class="meteo-item-lbl">🌡️ Température (°C)</div>
+          </div>
+          <div class="meteo-item">
+            <div class="meteo-item-val" id="precipVal">--</div>
+            <div class="meteo-item-lbl">🌧️ Précipitations (mm)</div>
+          </div>
+          <div class="meteo-item">
+            <div class="meteo-item-val" id="weatherIcon">--</div>
+            <div class="meteo-item-lbl" id="weatherDesc">Conditions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI -->
+      <div class="ai-bubble">
+        <div class="ai-label">🤖 Assistant StormSafe</div>
+        <span id="aiMessage">Analyse en cours…</span>
+      </div>
+
+      <!-- Forecast -->
+      <div class="row-between">
+        <div class="section-title" style="margin:0;">Prévisions 6h</div>
+        <button class="refresh-btn" onclick="fetchWeather()">↻ Actualiser</button>
+      </div>
+      <div class="card" style="padding:12px;">
+        <div class="forecast" id="forecastRow">
+          <!-- items injected -->
+        </div>
+      </div>
+
+      <!-- Last update -->
+      <div class="last-update" id="lastUpdate">Dernière mise à jour : --</div>
+    </div>
+  </div>
+
+  <!-- TAB FAMILLE -->
+  <div class="tab" id="tab-famille">
+    <div class="my-status-label">Mon statut — envoyer à la famille :</div>
+    <div class="status-btns">
+      <button class="status-btn btn-ok" id="btn-ok" onclick="setMyStatus('ok')">
+        <span class="btn-icon">✅</span>Tout va bien
+      </button>
+      <button class="status-btn btn-help" id="btn-help" onclick="setMyStatus('help')">
+        <span class="btn-icon">🆘</span>Besoin d'aide
+      </button>
+      <button class="status-btn btn-power" id="btn-power" onclick="setMyStatus('power')">
+        <span class="btn-icon">⚡</span>Coupure courant
+      </button>
+      <button class="status-btn btn-shelter" id="btn-shelter" onclick="setMyStatus('shelter')">
+        <span class="btn-icon">🏠</span>À l'abri
+      </button>
+    </div>
+
+    <div class="checkin-bar">
+      <div class="checkin-text">⏱ Prochain check-in dans</div>
+      <div class="checkin-timer" id="checkinTimer">15:00</div>
+    </div>
+
+    <div class="section-title">Statut de la famille</div>
+    <div id="familyList">
+      <!-- members injected -->
+    </div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;padding:8px 0;">
+      💡 Pour une vraie synchro temps réel, chaque membre ouvre l'app sur son téléphone
+    </div>
+  </div>
+
+  <!-- TAB RESSOURCES -->
+  <div class="tab" id="tab-ressources">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Téléphones</div>
+      <div id="phonesSection"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Talkies-Walkies PMR446</div>
+      <div class="resource-item">
+        <div class="resource-icon">📻</div>
+        <div>
+          <div class="resource-name">Talkie 1</div>
+          <div class="resource-detail">Canal recommandé : <strong>Canal 8</strong></div>
+        </div>
+        <div class="resource-right">
+          <input class="resource-input" type="number" min="0" max="100" value="80" id="talkie1" oninput="updateResource('talkie1')">%
+          <div class="resource-bar-track"><div class="resource-bar-fill bar-high" id="bar-talkie1" style="width:80%"></div></div>
+        </div>
+      </div>
+      <div class="resource-item">
+        <div class="resource-icon">📻</div>
+        <div>
+          <div class="resource-name">Talkie 2</div>
+          <div class="resource-detail">Canal recommandé : <strong>Canal 8</strong></div>
+        </div>
+        <div class="resource-right">
+          <input class="resource-input" type="number" min="0" max="100" value="75" id="talkie2" oninput="updateResource('talkie2')">%
+          <div class="resource-bar-track"><div class="resource-bar-fill bar-high" id="bar-talkie2" style="width:75%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Lampes Torches</div>
+      <div class="resource-item">
+        <div class="resource-icon">🔦</div>
+        <div>
+          <div class="resource-name">Lampe 1</div>
+          <div class="resource-detail" id="lamp1-eta">--</div>
+        </div>
+        <div class="resource-right">
+          <input class="resource-input" type="number" min="0" max="100" value="60" id="lamp1" oninput="updateResource('lamp1')">%
+          <div class="resource-bar-track"><div class="resource-bar-fill bar-high" id="bar-lamp1" style="width:60%"></div></div>
+        </div>
+      </div>
+      <div class="resource-item">
+        <div class="resource-icon">🔦</div>
+        <div>
+          <div class="resource-name">Lampe 2</div>
+          <div class="resource-detail" id="lamp2-eta">--</div>
+        </div>
+        <div class="resource-right">
+          <input class="resource-input" type="number" min="0" max="100" value="30" id="lamp2" oninput="updateResource('lamp2')">%
+          <div class="resource-bar-track"><div class="resource-bar-fill bar-low" id="bar-lamp2" style="width:30%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="advice-box" id="resourceAdvice">
+      ✅ Ressources en bon état. Gardez les appareils chargés.
+    </div>
+  </div>
+
+  <!-- TAB URGENCE -->
+  <div class="tab" id="tab-urgence">
+    <div class="emergency-112" onclick="call112()">
+      <div class="e112-icon">📞</div>
+      <div class="e112-title">APPELER LE 112</div>
+      <div class="e112-sub">Numéro d'urgence européen · Gratuit · 24h/24</div>
+    </div>
+    <div class="emergency-grid">
+      <div class="emerg-btn" onclick="callNumber('18')">
+        🚒<div class="emerg-num">18</div>Pompiers
+      </div>
+      <div class="emerg-btn" onclick="callNumber('15')">
+        🚑<div class="emerg-num">15</div>SAMU
+      </div>
+      <div class="emerg-btn" onclick="callNumber('17')">
+        🚔<div class="emerg-num">17</div>Police
+      </div>
+    </div>
+
+    <div class="section-title">Consignes Tempête — toucher pour ouvrir</div>
+    <div class="consigne-grid">
+      <div class="consigne-item" onclick="this.classList.toggle('open')">
+        <div class="consigne-icon">🚪</div>
+        <div class="consigne-title">Portes & fenêtres</div>
+        <div class="consigne-text">Fermez et verrouillez toutes les portes et fenêtres. N'ouvrez pas pendant les rafales. Éloignez-vous des baies vitrées.</div>
+      </div>
+      <div class="consigne-item" onclick="this.classList.toggle('open')">
+        <div class="consigne-icon">🌲</div>
+        <div class="consigne-title">Arbres & objets</div>
+        <div class="consigne-text">Ne sortez pas. Risque de chute d'arbres et de branches. Rangez les objets qui pourraient voler (mobilier de jardin, poubelles).</div>
+      </div>
+      <div class="consigne-item" onclick="this.classList.toggle('open')">
+        <div class="consigne-icon">⚡</div>
+        <div class="consigne-title">Électricité</div>
+        <div class="consigne-text">Ne touchez pas les fils électriques tombés. Ne restez pas sous les lignes aériennes. Débranchez les appareils sensibles.</div>
+      </div>
+      <div class="consigne-item" onclick="this.classList.toggle('open')">
+        <div class="consigne-icon">🚗</div>
+        <div class="consigne-title">Voiture</div>
+        <div class="consigne-text">Évitez de prendre la voiture. Si sur la route, réduisez la vitesse, méfiez-vous des rafales latérales. Garez-vous loin des arbres.</div>
+      </div>
+      <div class="consigne-item" onclick="this.classList.toggle('open')">
+        <div class="consigne-icon">🏠</div>
+        <div class="consigne-title">Zone sécurisée</div>
+        <div class="consigne-text">Pièce la plus sûre = sans fenêtres, au rez-de-chaussée. Évitez les greniers et les pièces côté vent dominant. Gardez vos chaussures à portée.</div>
+      </div>
+      <div class="consigne-item" onclick="this.classList.toggle('open')">
+        <div class="consigne-icon">💧</div>
+        <div class="consigne-title">Eau & reserves</div>
+        <div class="consigne-text">Remplissez des bouteilles et une baignoire. En cas de coupure d'eau, évitez de consommer l'eau du réseau sans purification.</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:8px;">Activation mode coupure</div>
+    <button onclick="togglePowerMode()" style="width:100%;padding:14px;background:rgba(255,123,43,0.1);border:1.5px solid var(--orange);border-radius:var(--r);color:var(--orange);font-size:15px;font-weight:700;cursor:pointer;margin-bottom:12px;">
+      ⚡ Activer Mode Coupure de Courant
+    </button>
+  </div>
+
+</div>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <button class="nav-btn active" id="nav-meteo" onclick="showTab('meteo')">
+    <span class="nav-icon">🌩️</span>Météo
+  </button>
+  <button class="nav-btn" id="nav-famille" onclick="showTab('famille')">
+    <span class="nav-icon">👨‍👩‍👧</span>Famille
+  </button>
+  <button class="nav-btn" id="nav-ressources" onclick="showTab('ressources')">
+    <span class="nav-icon">🔋</span>Ressources
+  </button>
+  <button class="nav-btn" id="nav-urgence" onclick="showTab('urgence')">
+    <span class="nav-icon">🆘</span>Urgence
+  </button>
+</nav>
+
+<!-- ── MODE COUPURE ── -->
+<div class="power-mode" id="powerMode">
+  <div class="pm-icon">⚡</div>
+  <div class="pm-title">COUPURE DE COURANT</div>
+  <div class="pm-sub">Mode économie activé — Données en cache</div>
+  <div class="pm-wind" id="pmWind">--</div>
+  <div class="pm-wind-label">km/h — Vent (dernier relevé cache)</div>
+  <button class="pm-btn pm-ok" onclick="sendPMStatus('ok')">✅ TOUT VA BIEN</button>
+  <button class="pm-btn pm-help" onclick="sendPMStatus('help')">🆘 BESOIN D'AIDE</button>
+  <button class="pm-btn pm-exit" onclick="togglePowerMode()">✕ Désactiver mode coupure</button>
+</div>
+
+<!-- ── FULL ALERT ── -->
+<div class="full-alert" id="fullAlert">
+  <button class="fa-close" onclick="dismissAlert()">✕</button>
+  <div class="fa-icon" id="faIcon">⚠️</div>
+  <div class="fa-level" id="faLevel">ALERTE MÉTÉO</div>
+  <div class="fa-title" id="faTitle">--</div>
+  <div class="fa-msg" id="faMsg">--</div>
+  <button class="fa-dismiss" onclick="dismissAlert()">Compris — Fermer</button>
+</div>
+
+<!-- ── MODAL URGENCE ── -->
+<div class="modal-overlay" id="callModal" onclick="closeCallModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">
+      <button class="modal-close" onclick="closeCallModal()">✕</button>
+      📞 Appeler le 112
+    </div>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:16px;">Préparez ces informations avant d'appeler :</p>
+    <ul class="modal-list">
+      <li>Votre adresse : <strong id="modalAddress" style="color:#fff">--</strong></li>
+      <li>Nombre de personnes au domicile : <strong id="modalPersons" style="color:#fff">--</strong></li>
+      <li>Nature du problème (blessé, effondrement, incendie…)</li>
+      <li>Votre numéro de téléphone pour rappel</li>
+      <li>État de conscience de la victime si blessée</li>
+    </ul>
+    <button onclick="window.location.href='tel:112'" style="width:100%;margin-top:20px;padding:16px;background:var(--red);border:none;border-radius:var(--r);color:#fff;font-size:18px;font-weight:800;cursor:pointer;">
+      📞 Appeler le 112 maintenant
+    </button>
+    <button onclick="closeCallModal()" style="width:100%;margin-top:8px;padding:12px;background:none;border:1px solid var(--border);border-radius:var(--r);color:var(--text3);font-size:14px;cursor:pointer;">
+      Annuler
+    </button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════
+const CONFIG = {
+  lat: 44.7333,
+  lon: -0.3833,
+  location: 'Carignan-de-Bordeaux',
+  refreshInterval: 10 * 60 * 1000, // 10 min
+  checkinInterval: 15 * 60, // 15 min in seconds
+  alertThresholds: {
+    moderate: 50,
+    strong: 70,
+    danger: 90,
+    critical: 110
+  }
+};
+
+const FAMILY = [
+  { id:'papa', name:'Papa', avatar:'👨', status:'unknown', time:null },
+  { id:'maman', name:'Maman', avatar:'👩', status:'unknown', time:null },
+  { id:'alienor', name:'Aliénor', avatar:'👧', status:'unknown', time:null },
+  { id:'romane', name:'Romane', avatar:'👧', status:'unknown', time:null },
+  { id:'ethan', name:'Ethan', avatar:'👦', status:'unknown', time:null },
+  { id:'calypso', name:'Calypso', avatar:'🧒', status:'unknown', time:null },
+  { id:'brune', name:'Brune', avatar:'🐕', status:'unknown', time:null },
+];
+
+const STATUS_INFO = {
+  ok:      { label:'✅ Tout va bien', class:'ok', color:'var(--green)' },
+  help:    { label:'🆘 Besoin d\'aide !', class:'help', color:'var(--red)' },
+  power:   { label:'⚡ Coupure courant', class:'power', color:'var(--orange)' },
+  shelter: { label:'🏠 À l\'abri', class:'shelter', color:'var(--electric)' },
+  unknown: { label:'— Aucun signe', class:'unknown', color:'var(--text3)' },
+};
+
+let state = {
+  weather: null,
+  forecast: [],
+  alertLevel: 0, // 0=ok 1=moderate 2=strong 3=danger 4=critical
+  myMember: 'papa',
+  checkinSeconds: CONFIG.checkinInterval,
+  powerMode: false,
+  lastAlertShown: -1,
+  resources: { lamp1:60, lamp2:30, talkie1:80, talkie2:75 }
+};
+
+// Load from localStorage
+try {
+  const saved = JSON.parse(localStorage.getItem('stormsafe'));
+  if (saved) {
+    if (saved.family) FAMILY.splice(0, FAMILY.length, ...saved.family);
+    if (saved.resources) state.resources = { ...state.resources, ...saved.resources };
+    if (saved.myMember) state.myMember = saved.myMember;
+  }
+} catch(e) {}
+
+function saveState() {
+  localStorage.setItem('stormsafe', JSON.stringify({
+    family: FAMILY,
+    resources: state.resources,
+    myMember: state.myMember
+  }));
+}
+
+// ═══════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  // scroll top
+  document.querySelector('.content').scrollTop = 0;
+}
+
+// ═══════════════════════════════════════════
+// WEATHER
+// ═══════════════════════════════════════════
+async function fetchWeather() {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${CONFIG.lat}&longitude=${CONFIG.lon}&current=temperature_2m,windspeed_10m,windgusts_10m,precipitation,weathercode,winddirection_10m&hourly=windspeed_10m,windgusts_10m,precipitation_probability,temperature_2m&timezone=Europe%2FParis&forecast_days=1`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    processWeather(data);
+    document.getElementById('meteoLoading').style.display = 'none';
+    document.getElementById('meteoContent').style.display = 'block';
+    localStorage.setItem('stormsafe_weather_cache', JSON.stringify({ data, ts: Date.now() }));
+  } catch(e) {
+    // try cache
+    const cached = localStorage.getItem('stormsafe_weather_cache');
+    if (cached) {
+      const { data, ts } = JSON.parse(cached);
+      processWeather(data);
+      const ageMin = Math.round((Date.now() - ts) / 60000);
+      document.getElementById('lastUpdate').textContent = `⚠ Données en cache (il y a ${ageMin} min) — Réseau indisponible`;
+      document.getElementById('meteoLoading').style.display = 'none';
+      document.getElementById('meteoContent').style.display = 'block';
+    } else {
+      document.getElementById('meteoLoading').innerHTML = '<span style="font-size:40px">📡</span><div style="margin-top:12px;color:var(--red)">Connexion impossible</div><div style="font-size:12px;margin-top:6px;">Vérifiez votre connexion internet</div><button onclick="fetchWeather()" style="margin-top:16px;padding:10px 24px;background:var(--accent);border:none;border-radius:20px;color:#fff;font-size:14px;cursor:pointer;">Réessayer</button>';
+    }
+  }
+}
+
+function processWeather(data) {
+  const c = data.current;
+  const wind = Math.round(c.windspeed_10m);
+  const gusts = Math.round(c.windgusts_10m);
+  const temp = Math.round(c.temperature_2m * 10) / 10;
+  const precip = Math.round(c.precipitation * 10) / 10;
+  const wcode = c.weathercode;
+  const windDir = getWindDirection(c.winddirection_10m);
+
+  state.weather = { wind, gusts, temp, precip, wcode };
+  state.forecast = buildForecast(data);
+
+  // Alert level
+  let level = 0;
+  if (wind >= CONFIG.alertThresholds.critical || gusts >= CONFIG.alertThresholds.critical + 10) level = 4;
+  else if (wind >= CONFIG.alertThresholds.danger || gusts >= CONFIG.alertThresholds.danger) level = 3;
+  else if (wind >= CONFIG.alertThresholds.strong || gusts >= CONFIG.alertThresholds.strong) level = 2;
+  else if (wind >= CONFIG.alertThresholds.moderate || gusts >= CONFIG.alertThresholds.moderate) level = 1;
+  else level = 0;
+
+  const prevLevel = state.alertLevel;
+  state.alertLevel = level;
+
+  // Update DOM
+  const windEl = document.getElementById('windSpeed');
+  windEl.textContent = wind;
+  windEl.style.color = getLevelColor(level);
+
+  document.getElementById('gustSpeed').textContent = gusts;
+  document.getElementById('gustSpeed').style.color = gusts >= 80 ? 'var(--orange)' : 'var(--text)';
+  document.getElementById('tempVal').textContent = temp + '°';
+  document.getElementById('precipVal').textContent = precip;
+  const { icon, desc } = getWeatherDesc(wcode);
+  document.getElementById('weatherIcon').textContent = icon;
+  document.getElementById('weatherDesc').textContent = desc;
+  document.getElementById('windDir').textContent = windDir;
+  document.getElementById('windUpdateTime').textContent = 'mis à jour à ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+  document.getElementById('lastUpdate').textContent = 'Données Open-Meteo · ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+  updateAlertBox(level, wind, gusts);
+  updateAlertBadge(level);
+  updateAI(level, wind, gusts, temp, precip, wcode);
+  renderForecast();
+
+  // Power mode wind
+  document.getElementById('pmWind').textContent = wind;
+
+  // Trigger alert if level increased significantly
+  if (level > prevLevel && level >= 2 && level > state.lastAlertShown) {
+    state.lastAlertShown = level;
+    showFullAlert(level, wind, gusts);
+  }
+}
+
+function buildForecast(data) {
+  const now = new Date();
+  const hours = data.hourly;
+  const items = [];
+  for (let i = 0; i < hours.time.length && items.length < 8; i++) {
+    const t = new Date(hours.time[i]);
+    if (t >= now) {
+      items.push({
+        time: t.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}),
+        wind: Math.round(hours.windspeed_10m[i]),
+        gust: Math.round(hours.windgusts_10m[i]),
+      });
+    }
+  }
+  return items;
+}
+
+function renderForecast() {
+  const el = document.getElementById('forecastRow');
+  el.innerHTML = state.forecast.map(f => {
+    const l = getWindLevel(f.wind);
+    const color = getLevelColor(l);
+    const barColor = l >= 3 ? 'var(--red)' : l >= 2 ? 'var(--orange)' : l >= 1 ? 'var(--gold)' : 'var(--green)';
+    const barW = Math.min(100, Math.round(f.wind / 140 * 100));
+    return `<div class="fc-item">
+      <div class="fc-time">${f.time}</div>
+      <div class="fc-wind" style="color:${color}">${f.wind}</div>
+      <div class="fc-gust">↑${f.gust}</div>
+      <div class="fc-bar" style="background:${barColor};width:${barW}%"></div>
+    </div>`;
+  }).join('');
+}
+
+function getWindLevel(wind) {
+  if (wind >= CONFIG.alertThresholds.critical) return 4;
+  if (wind >= CONFIG.alertThresholds.danger) return 3;
+  if (wind >= CONFIG.alertThresholds.strong) return 2;
+  if (wind >= CONFIG.alertThresholds.moderate) return 1;
+  return 0;
+}
+
+function getLevelColor(level) {
+  return ['var(--green)', 'var(--gold)', 'var(--orange)', 'var(--red)', 'var(--red)'][level] || 'var(--green)';
+}
+
+function updateAlertBox(level, wind, gusts) {
+  const box = document.getElementById('alertBox');
+  const title = document.getElementById('alertTitle');
+  const text = document.getElementById('alertText');
+  const levels = [
+    { cls:'green', t:'✅ Situation normale', msg:`Vent de ${wind} km/h, rafales à ${gusts} km/h. Aucun danger particulier.` },
+    { cls:'yellow', t:'🟡 Vent modéré à surveiller', msg:`Vent de ${wind} km/h, rafales à ${gusts} km/h. Restez informé, évitez les activités extérieures risquées.` },
+    { cls:'orange', t:'⚠️ Vent fort — Prudence', msg:`Vent de ${wind} km/h, rafales à ${gusts} km/h. Sécurisez l'extérieur. Évitez de sortir sauf nécessité.` },
+    { cls:'red', t:'🔴 Danger — Tempête', msg:`Vent de ${wind} km/h, rafales à ${gusts} km/h. Restez à l'intérieur. Éloignez-vous des fenêtres. Risque de chute d'arbres.` },
+    { cls:'red', t:'🚨 RISQUE CRITIQUE', msg:`Rafales à ${gusts} km/h — Danger immédiat. Mettez-vous en sécurité dans la pièce la plus protégée. Appelez le 112 si nécessaire.` },
+  ];
+  const info = levels[level] || levels[0];
+  box.className = 'alert-box ' + info.cls;
+  title.textContent = info.t;
+  text.textContent = info.msg;
+}
+
+function updateAlertBadge(level) {
+  const badge = document.getElementById('alertBadge');
+  const configs = [
+    { cls:'badge-green', t:'Normal' },
+    { cls:'badge-yellow', t:'Surveiller' },
+    { cls:'badge-orange', t:'⚠ Vent Fort' },
+    { cls:'badge-red', t:'🚨 Danger' },
+    { cls:'badge-red', t:'🚨 CRITIQUE' },
+  ];
+  const c = configs[level] || configs[0];
+  badge.className = 'alert-badge ' + c.cls;
+  badge.textContent = c.t;
+}
+
+function updateAI(level, wind, gusts, temp, precip, wcode) {
+  const msgs = [
+    `Conditions normales à Carignan-de-Bordeaux. Vent de ${wind} km/h, ${temp}°C. Vous pouvez vaquer à vos activités habituelles normalement.`,
+    `Le vent monte à ${wind} km/h avec des rafales à ${gusts} km/h. Je vous recommande de rentrer les objets légers du jardin et d'éviter les promenades en forêt pour l'instant.`,
+    `Vent fort de ${wind} km/h, rafales à ${gusts} km/h. Restez à l'intérieur. Assurez-vous que les 7 membres de la famille sont en sécurité et utilisez les boutons de statut. Gardez les talkies à portée.`,
+    `Tempête en cours — ${gusts} km/h en rafales. Ne sortez sous aucun prétexte. Éloignez-vous des fenêtres. Designez une pièce refuge (sans fenêtres, rez-de-chaussée). Rechargez tous les appareils maintenant.`,
+    `DANGER CRITIQUE — rafales à ${gusts} km/h. Mettez-vous immédiatement en sécurité dans la pièce la plus protégée. Avertissez chaque membre de la famille. Tenez le 112 prêt.`,
+  ];
+  document.getElementById('aiMessage').textContent = msgs[level] || msgs[0];
+}
+
+function getWindDirection(deg) {
+  const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+  return dirs[Math.round(deg / 22.5) % 16] || '';
+}
+
+function getWeatherDesc(code) {
+  if (code === 0) return { icon:'☀️', desc:'Ciel dégagé' };
+  if (code <= 2) return { icon:'⛅', desc:'Partiellement nuageux' };
+  if (code === 3) return { icon:'☁️', desc:'Couvert' };
+  if (code <= 49) return { icon:'🌫️', desc:'Brouillard' };
+  if (code <= 59) return { icon:'🌦️', desc:'Bruine' };
+  if (code <= 69) return { icon:'🌧️', desc:'Pluie' };
+  if (code <= 79) return { icon:'🌨️', desc:'Neige' };
+  if (code <= 84) return { icon:'🌧️', desc:'Averses' };
+  if (code <= 94) return { icon:'⛈️', desc:'Orage' };
+  return { icon:'⛈️', desc:'Orage violent' };
+}
+
+// ═══════════════════════════════════════════
+// FAMILY
+// ═══════════════════════════════════════════
+function renderFamily() {
+  const el = document.getElementById('familyList');
+  el.innerHTML = FAMILY.map(m => {
+    const s = STATUS_INFO[m.status] || STATUS_INFO.unknown;
+    const timeStr = m.time ? timeAgo(m.time) : '—';
+    return `<div class="member-card ${s.class}" id="mc-${m.id}">
+      <div class="member-avatar">${m.avatar}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name}</div>
+        <div class="member-status-text" style="color:${s.color}">${s.label}</div>
+      </div>
+      <div class="member-time">${timeStr}</div>
+    </div>`;
+  }).join('');
+}
+
+function setMyStatus(status) {
+  const member = FAMILY.find(m => m.id === state.myMember);
+  if (member) {
+    member.status = status;
+    member.time = Date.now();
+    saveState();
+    renderFamily();
+  }
+  // Highlight button
+  document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('btn-' + status).classList.add('selected');
+
+  // Sound feedback
+  if (status === 'help') playAlert(3);
+  else playAlert(1);
+}
+
+function sendPMStatus(status) {
+  setMyStatus(status);
+  if (status === 'help') {
+    showFullAlert(4, state.weather?.wind || 0, state.weather?.gusts || 0);
+  }
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - ts;
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return 'à l\'instant';
+  if (m < 60) return m + 'm';
+  return Math.floor(m/60) + 'h';
+}
+
+// ═══════════════════════════════════════════
+// CHECKIN TIMER
+// ═══════════════════════════════════════════
+function startCheckin() {
+  setInterval(() => {
+    state.checkinSeconds--;
+    if (state.checkinSeconds <= 0) {
+      state.checkinSeconds = CONFIG.checkinInterval;
+      // Remind check-in
+      playAlert(2);
+    }
+    const m = Math.floor(state.checkinSeconds / 60);
+    const s = state.checkinSeconds % 60;
+    const el = document.getElementById('checkinTimer');
+    if (el) {
+      el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+      el.style.color = state.checkinSeconds < 60 ? 'var(--red)' : 'var(--electric)';
+    }
+  }, 1000);
+}
+
+// ═══════════════════════════════════════════
+// RESOURCES
+// ═══════════════════════════════════════════
+function renderPhones() {
+  const section = document.getElementById('phonesSection');
+  const phones = [
+    { id:'phone-papa', name:'📱 Papa', val:85 },
+    { id:'phone-maman', name:'📱 Maman', val:42 },
+    { id:'phone-alienor', name:'📱 Aliénor', val:67 },
+    { id:'phone-romane', name:'📱 Romane', val:23 },
+    { id:'phone-ethan', name:'📱 Ethan', val:91 },
+  ];
+  section.innerHTML = phones.map(p => {
+    const barClass = p.val > 50 ? 'bar-high' : p.val > 20 ? 'bar-med' : 'bar-low';
+    const color = p.val > 50 ? 'var(--green)' : p.val > 20 ? 'var(--gold)' : 'var(--red)';
+    return `<div class="resource-item">
+      <div class="resource-icon" style="font-size:20px;">${p.name.split(' ')[0]}</div>
+      <div>
+        <div class="resource-name">${p.name.split(' ').slice(1).join(' ')}</div>
+        <div class="resource-detail">Autonomie ~${Math.round(p.val * 0.08)}h</div>
+      </div>
+      <div class="resource-right">
+        <div class="resource-pct" style="color:${color}">${p.val}%</div>
+        <div class="resource-bar-track"><div class="resource-bar-fill ${barClass}" style="width:${p.val}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateResource(id) {
+  const input = document.getElementById(id);
+  if (!input) return;
+  let val = parseInt(input.value) || 0;
+  val = Math.max(0, Math.min(100, val));
+  input.value = val;
+  state.resources[id] = val;
+  saveState();
+  const bar = document.getElementById('bar-' + id);
+  if (bar) {
+    bar.style.width = val + '%';
+    bar.className = 'resource-bar-fill ' + (val > 50 ? 'bar-high' : val > 20 ? 'bar-med' : 'bar-low');
+  }
+  if (id.startsWith('lamp')) {
+    const eta = document.getElementById(id + '-eta');
+    if (eta) eta.textContent = val > 0 ? `Autonomie ~${Math.round(val * 0.06)}h restantes` : '⚠ Vide !';
+  }
+  updateResourceAdvice();
+}
+
+function updateResourceAdvice() {
+  const adviceEl = document.getElementById('resourceAdvice');
+  const r = state.resources;
+  const advices = [];
+  if (r.lamp1 < 20 || r.lamp2 < 20) advices.push('🔦 Une lampe torche est critique — remplacez les piles');
+  if (r.talkie1 < 30 || r.talkie2 < 30) advices.push('📻 Un talkie est faible — rechargez-le');
+  if (advices.length === 0) {
+    adviceEl.textContent = '✅ Ressources en bon état. Gardez les appareils chargés.';
+    adviceEl.style.borderColor = 'rgba(0,230,118,0.3)';
+    adviceEl.style.background = 'rgba(0,230,118,0.06)';
+  } else {
+    adviceEl.innerHTML = '⚠️ ' + advices.join('<br>⚠️ ');
+    adviceEl.style.borderColor = '';
+    adviceEl.style.background = '';
+  }
+}
+
+// ═══════════════════════════════════════════
+// ALERTS
+// ═══════════════════════════════════════════
+function showFullAlert(level, wind, gusts) {
+  const info = [
+    null,
+    null,
+    { icon:'⚠️', lv:'VENT FORT', title:'Vent fort détecté', msg:`Vent de ${wind} km/h, rafales à ${gusts} km/h. Rentrez les objets extérieurs et restez prudent.` },
+    { icon:'🌪️', lv:'DANGER TEMPÊTE', title:'Tempête en cours', msg:`Rafales à ${gusts} km/h. Restez à l'intérieur. Éloignez-vous des fenêtres. Désignez une pièce refuge.` },
+    { icon:'🚨', lv:'RISQUE CRITIQUE', title:'Danger immédiat !', msg:`Rafales extrêmes à ${gusts} km/h. Mettez-vous en sécurité maintenant. Appelez le 112 si nécessaire.` },
+  ];
+  const i = info[level];
+  if (!i) return;
+  document.getElementById('faIcon').textContent = i.icon;
+  document.getElementById('faLevel').textContent = i.lv;
+  document.getElementById('faTitle').textContent = i.title;
+  document.getElementById('faMsg').textContent = i.msg;
+  document.getElementById('fullAlert').classList.add('active');
+  playAlert(level >= 3 ? 4 : 2);
+}
+
+function dismissAlert() {
+  document.getElementById('fullAlert').classList.remove('active');
+}
+
+// ═══════════════════════════════════════════
+// SOUNDS
+// ═══════════════════════════════════════════
+let audioCtx;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playAlert(intensity) {
+  try {
+    const ctx = getAudio();
+    const patterns = [
+      [],
+      [[440, 0.1, 0.1]],
+      [[660, 0.15, 0.15], [0, 0.08, 0.08], [660, 0.15, 0.15]],
+      [[880, 0.2, 0.1], [0, 0.05, 0.05], [880, 0.2, 0.1], [0, 0.05, 0.05], [880, 0.2, 0.2]],
+      [[1000, 0.3, 0.05], [800, 0.3, 0.05], [1000, 0.3, 0.05], [800, 0.3, 0.05], [1100, 0.4, 0.3]],
+    ];
+    const pattern = patterns[Math.min(intensity, patterns.length-1)];
+    let t = ctx.currentTime;
+    pattern.forEach(([freq, vol, dur]) => {
+      if (freq === 0) { t += dur; return; }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = intensity >= 3 ? 'sawtooth' : 'sine';
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.start(t);
+      osc.stop(t + dur);
+      t += dur;
+    });
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════
+// POWER MODE
+// ═══════════════════════════════════════════
+function togglePowerMode() {
+  state.powerMode = !state.powerMode;
+  const el = document.getElementById('powerMode');
+  if (state.powerMode) {
+    el.classList.add('active');
+    if (screen.wakeLock) screen.wakeLock.request('screen').catch(()=>{});
+  } else {
+    el.classList.remove('active');
+  }
+}
+
+// ═══════════════════════════════════════════
+// EMERGENCY
+// ═══════════════════════════════════════════
+function call112() {
+  document.getElementById('modalAddress').textContent = CONFIG.location;
+  document.getElementById('modalPersons').textContent = FAMILY.length + ' personnes';
+  document.getElementById('callModal').classList.add('active');
+}
+
+function callNumber(num) {
+  window.location.href = 'tel:' + num;
+}
+
+function closeCallModal() {
+  document.getElementById('callModal').classList.remove('active');
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+function init() {
+  // Restore resource inputs
+  Object.entries(state.resources).forEach(([k, v]) => {
+    const el = document.getElementById(k);
+    if (el) {
+      el.value = v;
+      updateResource(k);
+    }
+  });
+
+  renderFamily();
+  renderPhones();
+  updateResourceAdvice();
+  startCheckin();
+
+  fetchWeather();
+  setInterval(fetchWeather, CONFIG.refreshInterval);
+
+  // Init lamp ETAs
+  ['lamp1', 'lamp2'].forEach(id => {
+    const eta = document.getElementById(id + '-eta');
+    if (eta) {
+      const v = state.resources[id];
+      eta.textContent = v > 0 ? `Autonomie ~${Math.round(v * 0.06)}h restantes` : '⚠ Vide !';
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
